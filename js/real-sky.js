@@ -43,7 +43,7 @@
 
   RS.build = function (D, opt) {
     opt = opt || {}; var scene = D.scene, renderer = D.renderer, sd = D.sunDir.clone().normalize(), turb = opt.turbidity == null ? 1.9 : opt.turbidity, expo = opt.exposure == null ? 0.62 : opt.exposure;
-    RS.u = { uSunD: { value: sd }, uSkyT: { value: 0 }, uSkyN: { value: MC.RT.set('noise').map }, uCloud: { value: new T.Vector4(opt.cover == null ? 0.53 : opt.cover, 0.08, 1, opt.clouds === false ? 0 : 1) }, uSkyK: { value: new T.Vector3(expo, 1, turb) }, uDisc: { value: 1 } };
+    RS.u = { uSunD: { value: sd }, uSkyT: { value: 0 }, uSkyN: { value: MC.RT.set('noise').map }, uCloud: { value: new T.Vector4(opt.cover == null ? 0.49 : opt.cover, 0.08, 1, opt.clouds === false ? 0 : 1) }, uSkyK: { value: new T.Vector3(expo, 1, turb) }, uDisc: { value: 1 } };
     var mat = new T.ShaderMaterial({ uniforms: RS.u, vertexShader: SV, fragmentShader: SF, side: T.BackSide, depthWrite: false, depthTest: true, fog: false });
     var dome = new T.Mesh(new T.SphereGeometry(1, 48, 24), mat); dome.scale.setScalar(1400); dome.renderOrder = -1000; dome.frustumCulled = false; RS.dome = dome; RS.mat = mat;
     // swap the old gradient dome and the old cloud blobs out
