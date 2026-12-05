@@ -77,6 +77,9 @@
     g.fillStyle = bg; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = fg; fit(g, big, ANTON, 92, w - 50); g.fillText(big, w / 2, small ? h * 0.42 : h / 2 + 4);
     if (small) { g.fillStyle = acc || fg; g.font = SANSB.replace('%', 20); tracked(g, small, w / 2, h * 0.82, 4, 'center'); }
   }; }
+  function faceName(text) { return function (g, w, h) { // a building's fascia: cream capitals on the dark board
+    g.fillStyle = '#26211c'; g.fillRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = C.cream; fit(g, text, ANTON, Math.round(h * 0.74), w - 36); if (g.letterSpacing !== undefined) g.letterSpacing = '3px'; g.fillText(text, w / 2, h / 2 + 3); if (g.letterSpacing !== undefined) g.letterSpacing = '0px';
+  }; }
   function faceArrow(lines, dir) { return function (g, w, h) {
     g.fillStyle = C.teal; g.fillRect(0, 0, w, h); g.fillStyle = C.cream; g.textBaseline = 'middle'; g.font = ANTON.replace('%', 46);
     lines.forEach(function (t, i) { var y = 44 + i * 58; g.textAlign = 'left'; g.fillStyle = C.cream; g.fillText(t.toUpperCase(), dir < 0 ? 96 : 26, y); g.fillStyle = C.yellow; g.save(); g.translate(dir < 0 ? 46 : w - 46, y); g.scale(dir, 1); g.beginPath(); g.moveTo(-22, -7); g.lineTo(4, -7); g.lineTo(4, -19); g.lineTo(24, 0); g.lineTo(4, 19); g.lineTo(4, 7); g.lineTo(-22, 7); g.closePath(); g.fill(); g.restore(); });
@@ -119,7 +122,7 @@
     if (kind === 'showroom') { bricks(34, '#a8553a', '#974a31', '#6e3524'); ring(0.955, 1.0, '#1F6F6A'); ring(0.925, 0.94, '#F6B51E'); ring(0.36, 0.375, '#F6B51E'); ring(0.0, 0.13, '#1F6F6A'); g.strokeStyle = 'rgba(246,181,30,.85)'; g.lineWidth = n * 0.005; for (i = 0; i < 40; i++) { a = i / 40 * 6.2832; g.beginPath(); g.moveTo(c + Math.cos(a) * c * 0.56, c + Math.sin(a) * c * 0.56); g.lineTo(c + Math.cos(a) * c * 0.7, c + Math.sin(a) * c * 0.7); g.stroke(); } }
     else if (kind === 'packages') { g.fillStyle = '#b8742f'; g.fillRect(0, 0, n, n); var q = n / 14; for (i = 0; i < 14; i++) for (a = 0; a < 14; a++) { g.fillStyle = (i + a) % 2 ? '#c98a3e' : '#a9652a'; g.fillRect(i * q + 1, a * q + 1, q - 2, q - 2); } ring(0.93, 1.0, '#0F4C4A'); ring(0.9, 0.915, '#F2E3BF'); ring(0.3, 0.32, '#D43D2A'); }
     else if (kind === 'papers') { g.fillStyle = '#4f9a44'; g.fillRect(0, 0, n, n); speckle(2600, ['#63ad52', '#418a3a', '#7abf5c'], n / 110); ring(0.9, 1.0, '#3d7f39'); g.save(); g.beginPath(); g.arc(c, c, c * 0.9, 0, 6.2832); g.clip(); g.fillStyle = '#b06a3c'; g.fillRect(c - n * 0.09, 0, n * 0.18, n); g.fillRect(0, c - n * 0.06, n, n * 0.12); g.beginPath(); g.arc(c, c, c * 0.34, 0, 6.2832); g.fill(); g.strokeStyle = '#8f5230'; g.lineWidth = n * 0.004; for (i = 0; i < 44; i++) { g.beginPath(); g.moveTo(c - n * 0.09, i * n / 44); g.lineTo(c + n * 0.09, i * n / 44); g.stroke(); g.beginPath(); g.moveTo(i * n / 44, c - n * 0.06); g.lineTo(i * n / 44, c + n * 0.06); g.stroke(); } g.restore(); ring(0.33, 0.345, '#F2E3BF'); }
-    else { g.fillStyle = '#D9A441'; g.fillRect(0, 0, n, n); for (i = 0; i < 24; i++) { g.beginPath(); g.moveTo(c, c); g.arc(c, c, c, i / 24 * 6.2832, (i + 1) / 24 * 6.2832); g.closePath(); g.fillStyle = i % 2 ? '#1F7A74' : '#E0A93B'; g.fill(); } ring(0.92, 1.0, '#D43D2A'); ring(0.0, 0.3, '#D43D2A'); ring(0.3, 0.325, '#F2E3BF'); }
+    else { g.fillStyle = '#D9A441'; g.fillRect(0, 0, n, n); for (i = 0; i < 24; i++) { g.beginPath(); g.moveTo(c, c); g.arc(c, c, c, i / 24 * 6.2832, (i + 1) / 24 * 6.2832); g.closePath(); g.fillStyle = i % 2 ? '#D49C3C' : '#E0A93B'; g.fill(); } ring(0.92, 1.0, '#D43D2A'); ring(0.0, 0.3, '#D43D2A'); ring(0.3, 0.325, '#F2E3BF'); }
     speckle(D.q.lite ? 300 : 2400, ['rgba(40,20,10,.35)', 'rgba(60,30,14,.3)'], n / 420);
     var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, D.renderer.capabilities.getMaxAnisotropy()); return t;
   }
@@ -137,6 +140,8 @@
     for (var i = 0; i < n; i++) { var a = (i + rr() * 0.6) / n * PI * 2, d = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (d < gap) continue; var rad = r0 + rr() * (r1 - r0), w = local(psg, Math.sin(a) * rad, Math.cos(a) * rad); if (D.roadDistAt(w[0], w[1]) < 6.5 || D.heightAt(w[0], w[1]) < 0.4) continue; fn(w[0], w[1], rr, i); }
   }
   function dress(pl, fn) { var b = new K.Bag(), solids = []; fn(b, function (x, z, r) { solids.push([x, z, r]); }); var g = b.build(); place(g, pl.sx, pl.sy, pl.sz, pl.ry); solids.forEach(function (q) { var w = local(g, q[0], q[1]); collide(w[0], w[1], q[2]); }); }
+  function sideBuilding(pl, sg, lz) { var bd = D.BD && D.BD[pl.slug]; if (!bd) return null; var psg = { position: new T.Vector3(pl.sx, 0, pl.sz), rotation: { y: pl.ry }, scale: { x: 1 } }, w = local(psg, 0, lz); place(bd.group, w[0], pl.sy + 0.02, w[1], pl.ry); bd.solids.forEach(function (q) { var c = local(bd.group, q[0], q[1]); collide(c[0], c[1], q[2]); }); sg.add(bd.face, bd.sign.w, bd.sign.h, [bd.sign.x, bd.sign.y + 0.02, lz + bd.sign.z], 0); return bd; }
+  function fewTrees(pl, r, list, kind) { var t = [], psg = { position: new T.Vector3(pl.sx, 0, pl.sz), rotation: { y: pl.ry }, scale: { x: 1 } }; list.forEach(function (a, n) { var w = local(psg, Math.sin(a) * r, Math.cos(a) * r); if (D.roadDistAt(w[0], w[1]) < 6.5 || D.heightAt(w[0], w[1]) < 0.4) return; t.push([w[0], D.heightAt(w[0], w[1]) - 0.05, w[1], 1.15 + (n % 2) * 0.2, n * 1.9, hslHex(0.27 + (n % 2) * 0.03, 0.52, 0.44)]); collide(w[0], w[1], 0.5); }); D.veg(kind || 'oak', t); }
   var FLW = [0xE8447A, 0xF7B81C, 0xE4572E, 0x8E5AD9, 0xF08FB0, 0x3F8FE0];
   function hslHex(h, sv, l) { return new T.Color().setHSL(h, sv, l).getHex(); }
 
@@ -157,26 +162,16 @@
       sgx.fillStyle = ['#0F4C4A', '#2B2118', '#7a2c20', '#3b4a63'][i % 4]; sgx.fillRect(cx * tw, cy * th, tw, th); sgx.fillStyle = C.cream; sgx.textAlign = 'center'; sgx.textBaseline = 'middle'; fit(sgx, MC.WORK[i].title.toUpperCase(), ANTON, Math.round(th * 0.2), tw - 20); sgx.fillText(MC.WORK[i].title.toUpperCase(), cx * tw + tw / 2, cy * th + th / 2);
       boards.push({ i: i, cx: cx * tw, cy: cy * th, w: tw, h: th });
     }
-    // centre piece: a round plinth with the title totem
-    b.add('matte', K.cyl(4.2, 4.4, 0.34, 40), STONE, [0, 0.17, 0]); b.add('satin', K.cyl(3.6, 3.6, 0.1, 40), 0x2B2118, [0, 0.38, 0]);
-    b.add('satin', K.rbox(0.5, 5.4, 0.5, 0.12), 0x2f2f2d, [0, 3.0, 0]); b.add('paint', K.sph(0.62, 24, 16), YEL, [0, 6.2, 0]);
-    [0, 1, 2].forEach(function (k) { var ang = k / 3 * PI * 2 + PI; board(b, 4.6, 1.15, [Math.sin(ang) * 0.42, 4.6, Math.cos(ang) * 0.42], ang, DK); sg.add(atlas.title0, 4.6, 1.15, [Math.sin(ang) * 0.43, 4.6, Math.cos(ang) * 0.43], ang); });
-    for (i = 0; i < 10; i++) { var pa = i / 10 * PI * 2; b.add('matte', K.cyl(0.34, 0.26, 0.42, 12), 0xB8553A, [Math.sin(pa) * 3.9, 0.55, Math.cos(pa) * 3.9]); b.add('matte', K.shade(K.blob(0.46, 2, 0.26, i * 3), 0.72, 1.1), 0x3f8a52, [Math.sin(pa) * 3.9, 1.0, Math.cos(pa) * 3.9]); }
+    // centre piece: the showroom pavilion
+    var sb = sideBuilding(pl, sg, 0);
     var g = b.build(); sg.build(mats, g);
     var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
     shotTex = new T.CanvasTexture(shotAtlas); shotTex.colorSpace = T.SRGBColorSpace; shotTex.anisotropy = 4;
     screenMesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map: shotTex })); g.add(screenMesh);
     place(g, pl.sx, pl.sy, pl.sz, pl.ry);
-    dress(pl, function (d, solid) {
-      var k, a, R2 = 31.6, arc2 = PI * 1.5, cols = [YEL, RED, 0x7CF2C0, 0xFFD27A];
-      for (k = 0; k < 22; k++) { a = -arc2 / 2 + (k + 0.5) / 22 * arc2; hedge(d, Math.sin(a) * R2, -Math.cos(a) * R2, -a, 5.6, 1.5); solid(Math.sin(a) * R2, -Math.cos(a) * R2, 2.2); }
-      for (k = 0; k < 8; k++) { a = -arc2 / 2 + (k + 0.5) / 8 * arc2; bunting(d, 0, 6.1, 0, Math.sin(a) * 25.6, 6.0, -Math.cos(a) * 25.6, 1.5, [0xFFE7A8, 0xFFD27A, 0xFFC56A], true); }
-      [-1, 1].forEach(function (sd) { pylon(d, sd * 9.5, 34.2, 6.2, YEL); solid(sd * 9.5, 34.2, 0.6); planter(d, sd * 12.2, 33.4, 0x1F6F6A, sd > 0 ? 0xE8447A : 0xF7B81C); solid(sd * 12.2, 33.4, 0.8); planter(d, sd * 20.5, 27.5, 0xB8553A, 0x8E5AD9); solid(sd * 20.5, 27.5, 0.8); });
-      bunting(d, -9.5, 6.5, 34.2, 9.5, 6.5, 34.2, 1.0, [RED, YEL, TEAL, 0xF2E3BF], false);
-      for (k = 0; k < 6; k++) { a = (k + 0.5) / 6 * PI * 2; planter(d, Math.sin(a) * 6.6, Math.cos(a) * 6.6, k % 2 ? 0x1F6F6A : 0xB8553A, FLW[k]); solid(Math.sin(a) * 6.6, Math.cos(a) * 6.6, 0.8); }
-    });
-    var trees = [], blooms = []; ringSpots(pl, 34.6, 37.2, 30, 0.62, function (x, z, rr, n) { (n % 3 ? trees : blooms).push([x, D.heightAt(x, z) - 0.05, z, n % 3 ? 1.5 + rr() * 0.5 : 1.3, rr() * 6.28, n % 3 ? hslHex(0.27 + rr() * 0.05, 0.55, 0.36) : FLW[n % FLW.length]]); if (n % 3) collide(x, z, 0.5); });
-    D.veg('poplar', trees); D.veg('bloom', blooms); collide(pl.sx, pl.sz, 4.6);
+    dress(pl, function (d, solid) { var k, a, R2 = 31.6, arc2 = PI * 1.5; for (k = 0; k < 22; k++) { a = -arc2 / 2 + (k + 0.5) / 22 * arc2; hedge(d, Math.sin(a) * R2, -Math.cos(a) * R2, -a, 5.6, 1.5); solid(Math.sin(a) * R2, -Math.cos(a) * R2, 2.2); } });
+    fewTrees(pl, 36, [2.2, -2.2, 0.85, -0.85], 'poplar');
+    if (!sb) collide(pl.sx, pl.sz, 4.6);
   }
   /* screenshots are drawn into the atlas as they arrive, a few at a time, after the world is up */
   D.loadShots = function () {
@@ -195,7 +190,7 @@
   /* ---------- packages plaza: four kiosks in an arc ---------- */
   function buildPackages(pl, atlas, mats) {
     var b = new K.Bag(), sg = new Signs(atlas), cols = [0x0F4C4A, 0xD43D2A, 0x2B2118, 0xE0A91B], i;
-    board(b, 7.6, 1.9, [0, 8.6, -12.6], 0, DK); [-3.2, 3.2].forEach(function (x) { b.add('satin', K.cyl(0.14, 0.2, 7.8, 12), 0x2f2f2d, [x, 3.9, -12.74]); }); sg.add(atlas.title1, 7.6, 1.9, [0, 8.6, -12.58], 0);
+    var pb = sideBuilding(pl, sg, -17.4);
     MC.PACKAGES.forEach(function (p, n) {
       var a = (n - 1.5) * 0.5, x = Math.sin(a) * 14.5, z = -Math.cos(a) * 14.5 + 5, ry = Math.atan2(-x, 3.5 - z);
       b.push([x, 0, z], [0, ry, 0]);
@@ -203,31 +198,12 @@
       [-2.2, 2.2].forEach(function (px) { b.add('satin', K.cyl(0.09, 0.11, 5.6, 12), 0x2f2f2d, [px, 3.1, -0.9]); });
       for (i = 0; i < 8; i++) b.add('satin', K.rbox(0.6, 0.12, 2.5, 0.05), i % 2 ? CRM : cols[n], [-2.1 + i * 0.6, 5.72, 0.1], [0.3, 0, 0]);
       b.add('satin', K.rbox(4.2, 5.0, 0.2, 0.08), DK, [0, 3.2, -0.95]); b.add('glow', K.rbox(3.6, 0.07, 0.07, 0.03), 0xFFE7A8, [0, 5.62, -0.78]);
-      b.add('matte', K.cyl(0.3, 0.24, 0.4, 12), 0xB8553A, [2.3, 0.5, 1.3]); b.add('matte', K.shade(K.blob(0.44, 2, 0.26, n * 5 + 1), 0.72, 1.1), 0x3f8a52, [2.3, 0.98, 1.3]);
       b.pop();
       var fm = K.mx([x, 0, z], [0, ry, 0]), fp = new T.Vector3(0, 3.2, -0.84).applyMatrix4(fm); sg.add(atlas.pkg[n], 3.9, 4.875, [fp.x, fp.y, fp.z], ry);
       var w = local({ position: new T.Vector3(pl.sx, 0, pl.sz), rotation: { y: pl.ry }, scale: { x: 1 } }, x, z); collide(w[0], w[1], 2.9);
     });
     var g = b.build(); sg.build(mats, g); place(g, pl.sx, pl.sy, pl.sz, pl.ry);
-    [-3.2, 3.2].forEach(function (x) { var t = local(g, x, -12.74); collide(t[0], t[1], 0.5); });
-    dress(pl, function (d, solid) {
-      var k, cl = [0x0F4C4A, 0xD43D2A, 0xE0A91B, 0x8E5AD9];
-      // a stack of wrapped parcels, tied with ribbon
-      [[-14.6, 4.6, 0, 2.6, 0xD43D2A, 0xF6B51E, 0.2], [-14.2, 4.8, 2.6, 1.8, 0x0F4C4A, 0xF2E3BF, -0.4], [-14.5, 4.5, 4.4, 1.15, 0xE0A91B, 0xD43D2A, 0.7], [-11.6, 6.4, 0, 1.4, 0x8E5AD9, 0xF6B51E, 1.1]].forEach(function (q) {
-        d.push([q[0], q[2], q[1]], [0, q[6], 0]); d.add('paint', K.rbox(q[3], q[3], q[3], q[3] * 0.07), q[4], [0, q[3] / 2, 0]); d.add('satin', K.rbox(q[3] + 0.04, q[3] + 0.04, q[3] * 0.16, 0.03), q[5], [0, q[3] / 2, 0]); d.add('satin', K.rbox(q[3] * 0.16, q[3] + 0.04, q[3] + 0.04, 0.03), q[5], [0, q[3] / 2, 0]);
-        [-1, 1].forEach(function (sv) { d.add('satin', K.tor(q[3] * 0.17, q[3] * 0.045, 8, 16), q[5], [sv * q[3] * 0.16, q[3] + q[3] * 0.1, 0], [0, PI / 2, sv * 0.5]); }); d.pop();
-      }); solid(-14.5, 4.7, 2.2); solid(-11.6, 6.4, 1.1);
-      // a fruit and flower stall under a striped parasol
-      d.push([14.4, 0, 4.6], [0, -0.5, 0]); d.add('matte', K.rbox(3.4, 0.9, 1.5, 0.08), 0x9a6c40, [0, 0.5, 0]);
-      for (k = 0; k < 4; k++) { d.add('matte', K.rbox(0.72, 0.3, 1.2, 0.05), 0xB37F4C, [-1.2 + k * 0.8, 1.08, 0], [0.22, 0, 0]); for (var f = 0; f < 6; f++) d.add('paint', K.sph(0.14, 8, 6), [0xE4572E, 0xF7B81C, 0xD9344A, 0x6FB23A][k], [-1.4 + k * 0.8 + (f % 3) * 0.2, 1.3 + (f > 2 ? 0.1 : 0), -0.25 + (f > 2 ? 0.3 : 0) + (f % 2) * 0.12]); }
-      d.add('satin', K.cyl(0.05, 0.05, 3.6, 8), 0x5a3d28, [0, 1.8, -0.9]); for (k = 0; k < 12; k++) d.add('matte', K.cone(2.5, 0.9, 3, true), k % 2 ? 0xD43D2A : 0xF2E3BF, [0, 3.6, -0.9], [0, k / 12 * PI * 2, 0], [1, 1, 0.5]); d.pop(); solid(14.4, 4.6, 2.1);
-      [[-17.5, -3], [17.5, -3], [-16.6, 10.5], [16.6, 10.5]].forEach(function (q, n) { pylon(d, q[0], q[1], 5.4, cl[n]); solid(q[0], q[1], 0.6); });
-      bunting(d, -17.5, 5.7, -3, -3.2, 7.6, -12.7, 1.0, cl, false); bunting(d, 17.5, 5.7, -3, 3.2, 7.6, -12.7, 1.0, cl, false); bunting(d, -17.5, 5.7, -3, -16.6, 5.7, 10.5, 0.9, [0xFFE7A8, 0xFFD27A], true); bunting(d, 17.5, 5.7, -3, 16.6, 5.7, 10.5, 0.9, [0xFFE7A8, 0xFFD27A], true);
-      [[-6.4, -13.6], [6.4, -13.6], [-17.2, 3.4], [17.2, 0.6]].forEach(function (q, n) { planter(d, q[0], q[1], n % 2 ? 0x0F4C4A : 0xB8553A, FLW[n]); solid(q[0], q[1], 0.8); });
-      for (k = 0; k < 5; k++) { var a = (k - 2) * 0.36 + PI; hedge(d, Math.sin(a) * 18.4, Math.cos(a) * 18.4, a + PI / 2, 5.4, 1.3); solid(Math.sin(a) * 18.4, Math.cos(a) * 18.4, 2.2); }
-    });
-    var trees = [], blooms = []; ringSpots(pl, 20.6, 23.4, 26, 0.6, function (x, z, rr, n) { (n % 2 ? trees : blooms).push([x, D.heightAt(x, z) - 0.05, z, n % 2 ? 1.25 + rr() * 0.5 : 1.3, rr() * 6.28, n % 2 ? hslHex(0.27 + rr() * 0.05, 0.52, 0.44) : FLW[n % FLW.length]]); if (n % 2) collide(x, z, 0.5); });
-    D.veg('oak', trees); D.veg('bloom', blooms);
+    fewTrees(pl, 21.6, [2.0, -2.0, 1.05, -1.05]);
   }
 
   /* ---------- papers office ---------- */
@@ -235,60 +211,22 @@
   function win(b, x, y, z, w, h, ry, lit) { b.add('matte', K.rbox(w + 0.16, h + 0.16, 0.1, 0.04), CRM, [x, y, z], [0, ry || 0, 0]); b.add(lit ? 'glow' : 'glass', K.rbox(w, h, 0.12, 0.03), lit ? 0xFFD98A : GL, [x, y, z], [0, ry || 0, 0]); }
   function buildPapers(pl, atlas, mats) {
     var b = new K.Bag(), sg = new Signs(atlas), i;
-    b.add('matte', K.rbox(11.4, 0.3, 7.2, 0.12), STONE, [0, 0.15, -6]); b.add('matte', K.rbox(9.6, 3.6, 5.4, 0.12), CRM, [0, 2.1, -6]); b.add('matte', K.rbox(10.0, 0.24, 5.8, 0.08), 0xD9A441, [0, 3.98, -6]); b.add('matte', gable(10.2, 2.0, 6.0), 0x2F7F7A, [0, 4.05, -6]);
-    b.add('matte', K.rbox(1.3, 2.4, 0.14, 0.05), 0x7a3a2a, [0, 1.5, -3.26]); b.add('metal', K.sph(0.07, 10, 8), 0xE8C25A, [0.42, 1.45, -3.16]); b.add('satin', K.rbox(2.2, 0.14, 1.0, 0.05), STONE, [0, 0.32, -2.9]);
-    [-3.1, 3.1].forEach(function (x) { win(b, x, 2.3, -3.28, 1.7, 1.4, 0, true); b.add('matte', K.box(0.06, 1.4, 0.14), CRM, [x, 2.3, -3.27]); });
-    win(b, 4.82, 2.3, -6, 1.6, 1.3, PI / 2, true); win(b, -4.82, 2.3, -6, 1.6, 1.3, PI / 2, true);
-    board(b, 5.4, 1.2, [0, 4.75, -3.0], 0, DK); sg.add(atlas.title2, 5.4, 1.2, [0, 4.75, -2.98], 0);
-    b.add('satin', K.rbox(0.5, 1.1, 0.5, 0.1), RED, [3.9, 0.75, -2.5]); b.add('satin', K.rbox(0.56, 0.16, 0.56, 0.08), RED, [3.9, 1.34, -2.5]); b.add('matte', K.box(0.3, 0.04, 0.02), DK, [3.9, 1.05, -2.24]);
+    var ob = sideBuilding(pl, sg, -7.2);
     for (i = 0; i < 4; i++) { var x = -5.7 + i * 3.8, z = 2.6 - Math.abs(i - 1.5) * 0.9, ry = (1.5 - i) * 0.16; board(b, 2.72, 3.4, [x, 2.5, z], ry, WOOD, true); sg.add(atlas.doc[i], 2.72, 3.4, [x + Math.sin(ry) * 0.01, 2.5, z + 0.01], ry); }
     [0, 1].forEach(function (k) { var x = k ? 8.4 : -8.4, ry = k ? -0.7 : 0.7; board(b, 3.6, 1.58, [x, 2.0, -1.2], ry, DK, true); sg.add(atlas.path[k], 3.6, 1.58, [x + Math.sin(ry) * 0.01, 2.0, -1.2 + Math.cos(ry) * 0.01], ry); });
-    [-5.4, 5.4].forEach(function (x) { b.add('matte', K.cyl(0.36, 0.28, 0.44, 12), 0xB8553A, [x, 0.52, -2.4]); b.add('matte', K.shade(K.blob(0.5, 2, 0.26, x), 0.72, 1.1), 0x3f8a52, [x, 1.05, -2.4]); });
     var g = b.build(); sg.build(mats, g); place(g, pl.sx, pl.sy, pl.sz, pl.ry);
-    [[-3, -6, 3.6], [3, -6, 3.6], [-5.7, 1.3, 1.1], [-1.9, 2.2, 1.1], [1.9, 2.2, 1.1], [5.7, 1.3, 1.1], [-8.4, -1.2, 1.2], [8.4, -1.2, 1.2]].forEach(function (q) { var w = local(g, q[0], q[1]); collide(w[0], w[1], q[2]); });
-    dress(pl, function (d, solid) {
-      var k, bc = [0xD43D2A, 0x0F4C4A, 0xE0A91B, 0x8E5AD9, 0x2B5FA8];
-      // a stack of giant books and a fountain pen standing in an ink pot
-      for (k = 0; k < 5; k++) { d.push([-11.2, 0.1 + k * 0.62, -9.4], [0, 0.3 + Math.sin(k * 2.3) * 0.3, 0]); d.add('paint', K.rbox(3.3, 0.56, 2.4, 0.1), bc[k], [0, 0.28, 0]); d.add('matte', K.rbox(3.1, 0.4, 2.3, 0.04), 0xF6EBD0, [0.14, 0.28, 0]); d.add('satin', K.rbox(0.1, 0.58, 0.5, 0.03), 0xF6B51E, [-1.62, 0.28, 0.5]); d.pop(); } solid(-11.2, -9.4, 2.2);
-      d.add('paint', K.lathe([[0.001, 0], [0.9, 0], [1.0, 0.3], [0.9, 1.0], [0.5, 1.2], [0.42, 1.5], [0.001, 1.5]], 20), 0x1c2a5a, [11.4, 0, -9.2]);
-      d.push([11.4, 1.4, -9.2], [0.28, 0, -0.22]); d.add('paint', K.lathe([[0.001, 0], [0.05, 0.02], [0.2, 0.9], [0.22, 1.0], [0.22, 3.4], [0.16, 3.6], [0.001, 3.62]], 16), 0xD43D2A); d.add('metal', K.lathe([[0.001, -0.02], [0.05, 0], [0.2, 0.88], [0.001, 0.9]], 12), 0xE8C25A); d.add('metal', K.tor(0.23, 0.035, 8, 18), 0xE8C25A, [0, 2.3, 0], [PI / 2, 0, 0]); d.pop(); solid(11.4, -9.2, 1.2);
-      // flower beds along the front, an arch of roses on the path, hedges round the garden
-      [-7.2, -4.8, 4.8, 7.2].forEach(function (x, n) { planter(d, x, -2.2, n % 2 ? 0x0F4C4A : 0xB8553A, FLW[n]); solid(x, -2.2, 0.7); });
-      [-1, 1].forEach(function (sd) { d.add('satin', K.cyl(0.08, 0.1, 3.4, 8), 0x3f7a55, [sd * 3.4, 1.7, 13.2]); solid(sd * 3.4, 13.2, 0.5); }); var ap = []; for (k = 0; k <= 10; k++) { var a = k / 10 * PI; ap.push([Math.cos(a) * 3.4, 3.4 + Math.sin(a) * 1.5, 13.2]); } d.add('satin', K.sweep(ap, function () { return 0.09; }, 6, 20), 0x3f7a55); ap.forEach(function (q, n) { d.add('matte', K.sph(0.3, 8, 6), n % 2 ? 0xD9344A : 0xF08FB0, [q[0], q[1] + 0.08, q[2] + (n % 2 ? 0.14 : -0.14)]); d.add('matte', K.sph(0.36, 8, 6), 0x3f8f45, [q[0] * 1.02, q[1] - 0.05, q[2]]); });
-      for (k = 0; k < 12; k++) { var ha = (k + 0.5) / 12 * PI * 2; if (Math.abs(Math.atan2(Math.sin(ha), Math.cos(ha))) < 0.55) continue; hedge(d, Math.sin(ha) * 14.9, Math.cos(ha) * 14.9, ha + PI / 2, 7.2, 1.25); solid(Math.sin(ha) * 14.9, Math.cos(ha) * 14.9, 2.6); }
-      [[-12.6, 4.4], [12.6, 4.4]].forEach(function (q) { pylon(d, q[0], q[1], 4.6, 0xD43D2A); solid(q[0], q[1], 0.6); }); bunting(d, -12.6, 4.9, 4.4, -4.9, 5.2, -3.3, 0.7, [0xFFE7A8, 0xFFD27A], true); bunting(d, 12.6, 4.9, 4.4, 4.9, 5.2, -3.3, 0.7, [0xFFE7A8, 0xFFD27A], true);
-    });
-    var trees = [], blooms = [], fl = []; ringSpots(pl, 16.6, 19.6, 26, 0.62, function (x, z, rr, n) { var t = [x, D.heightAt(x, z) - 0.05, z, n % 3 === 0 ? 1.3 + rr() * 0.5 : 1.4, rr() * 6.28, n % 3 === 0 ? hslHex(rr() < 0.3 ? 0.1 : 0.25, 0.6, 0.48) : FLW[n % FLW.length]]; (n % 3 === 0 ? trees : n % 3 === 1 ? blooms : fl).push(t); if (n % 3 === 0) collide(x, z, 0.5); });
-    D.veg('oak', trees); D.veg('bloom', blooms); D.veg('flowers', fl);
+    [[-5.7, 1.3, 1.1], [-1.9, 2.2, 1.1], [1.9, 2.2, 1.1], [5.7, 1.3, 1.1], [-8.4, -1.2, 1.2], [8.4, -1.2, 1.2]].forEach(function (q) { var w = local(g, q[0], q[1]); collide(w[0], w[1], q[2]); });
+    fewTrees(pl, 17.6, [2.1, -2.1, 1.0, -1.0]);
   }
 
   /* ---------- contact booth ---------- */
   function buildContact(pl, atlas, mats) {
     var b = new K.Bag(), sg = new Signs(atlas);
-    b.add('matte', K.rbox(4.2, 0.3, 4.2, 0.12), STONE, [0, 0.15, -3]); [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]].forEach(function (q) { b.add('paint', K.rbox(0.3, 4.2, 0.3, 0.08), RED, [q[0], 2.4, -3 + q[1]]); });
-    b.add('paint', K.rbox(2.9, 0.6, 2.9, 0.14), RED, [0, 4.6, -3]); b.add('paint', K.rbox(2.5, 0.3, 2.5, 0.12), 0xb93323, [0, 5.0, -3]); b.add('paint', K.rbox(2.7, 0.9, 2.7, 0.1), RED, [0, 0.75, -3]);
-    [[0, -1.2, 0], [0, 1.2, 0], [-1.2, 0, PI / 2], [1.2, 0, PI / 2]].forEach(function (q, n) { if (n === 1) return; b.add('clear', K.rbox(2.1, 3.0, 0.06, 0.02), 0xcfe8ee, [q[0], 2.75, -3 + q[1]], [0, q[2], 0]); });
-    b.add('glow', K.rbox(1.7, 0.34, 0.06, 0.03), 0xFFE7A8, [0, 4.6, -1.52]); b.add('satin', K.rbox(0.6, 0.9, 0.3, 0.08), DK, [0, 2.4, -4.0]); b.add('metal', K.tor(0.2, 0.05, 8, 16, PI), CH, [0, 2.95, -3.9], [0, 0, 0]);
-    board(b, 4.6, 1.1, [0, 6.1, -3], 0, DK); b.add('satin', K.cyl(0.08, 0.08, 0.9, 10), DK, [0, 5.5, -3.1]); sg.add(atlas.title3, 4.6, 1.1, [0, 6.1, -2.98], 0);
+    var cb = sideBuilding(pl, sg, -5.6);
     [-1, 0, 1].forEach(function (k, n) { var x = k * 4.9, z = 1.6 - Math.abs(k) * 1.5, ry = -k * 0.4; board(b, 4.4, 1.5, [x, 2.2, z], ry, DK, true); sg.add(atlas.con[n], 4.4, 1.5, [x + Math.sin(ry) * 0.01, 2.2, z + 0.01], ry); });
     var g = b.build(); sg.build(mats, g); place(g, pl.sx, pl.sy, pl.sz, pl.ry);
-    [[0, -3, 2.3], [-4.9, 0.1, 1.5], [0, 1.6, 1.5], [4.9, 0.1, 1.5]].forEach(function (q) { var w = local(g, q[0], q[1]); collide(w[0], w[1], q[2]); });
-    dress(pl, function (d, solid) {
-      var k;
-      // speech bubbles on poles, a pillar box, and a mast with signal rings
-      [[-7.6, -6.4, 0x1F7A74, 0.5, 5.2], [7.6, -6.4, 0xE0A91B, -0.5, 4.4], [-9.6, -1.0, 0xD43D2A, 0.9, 3.4]].forEach(function (q, n) {
-        d.add('satin', K.cyl(0.07, 0.1, q[4], 10), 0x2f2f2d, [q[0], q[4] / 2, q[1]]); d.add('matte', K.lathe([[0.001, 0], [0.4, 0], [0.3, 0.2], [0.001, 0.22]], 12), 0x7a4a32, [q[0], 0, q[1]]);
-        d.push([q[0], q[4] + 0.9, q[1]], [0, q[3], 0]); d.add('paint', K.rbox(3.0, 1.9, 0.5, 0.24, 4), q[2]); d.add('paint', K.cone(0.36, 0.8, 4), q[2], [-0.7, -1.2, 0], [0, 0, PI + 0.5], [1, 1, 0.5]);
-        [-0.75, 0, 0.75].forEach(function (x) { d.add('glow', K.sph(0.19, 10, 8), 0xFFF3D0, [x, 0, 0.24]); d.add('glow', K.sph(0.19, 10, 8), 0xFFF3D0, [x, 0, -0.24]); }); d.pop(); solid(q[0], q[1], 0.6);
-      });
-      d.add('paint', K.lathe([[0.001, 0], [0.5, 0], [0.5, 0.12], [0.42, 0.16], [0.42, 1.5], [0.48, 1.56], [0.46, 1.7], [0.3, 1.86], [0.001, 1.9]], 20), 0xC8281E, [6.2, 0, -2.6]); d.add('satin', K.rbox(0.5, 0.07, 0.06, 0.02), 0x1c1a17, [6.2, 1.32, -2.17]); solid(6.2, -2.6, 0.7);
-      d.add('satin', K.cyl(0.1, 0.16, 8.2, 10), 0x2f2f2d, [0, 4.1, -9.2]); d.add('matte', K.lathe([[0.001, 0], [0.6, 0], [0.45, 0.3], [0.001, 0.34]], 14), 0x7a4a32, [0, 0, -9.2]); d.add('glow', K.sph(0.22, 12, 8), 0xFF5A3A, [0, 8.4, -9.2]);
-      for (k = 0; k < 3; k++) d.add('glow', K.tor(0.7 + k * 0.55, 0.045, 6, 28, PI * 0.7), 0xFFD27A, [0, 7.3, -9.2], [0, 0, PI * 0.15]); solid(0, -9.2, 0.7);
-      [[-4.6, -8.6], [4.6, -8.6]].forEach(function (q, n) { planter(d, q[0], q[1], n ? 0x1F7A74 : 0xB8553A, n ? 0xF7B81C : 0xE8447A); solid(q[0], q[1], 0.8); });
-      bunting(d, -7.6, 5.0, -6.4, 0, 7.0, -9.2, 0.5, [0xFFE7A8, 0xFFD27A], true); bunting(d, 7.6, 4.4, -6.4, 0, 7.0, -9.2, 0.5, [0xFFE7A8, 0xFFD27A], true);
-    });
-    var palms = [], cacti = [], barrels = [], fl = []; ringSpots(pl, 12.4, 15.6, 24, 0.7, function (x, z, rr, n) { var y = D.heightAt(x, z) - 0.05, k = n % 4; if (k === 0) { palms.push([x, y, z, 1.1 + rr() * 0.4, rr() * 6.28, hslHex(0.27, 0.55, 0.42)]); collide(x, z, 0.4); } else if (k === 1) { cacti.push([x, y, z, 1.2 + rr() * 0.5, rr() * 6.28, hslHex(0.34, 0.45, 0.46)]); collide(x, z, 0.5); } else if (k === 2) { barrels.push([x, y, z, 1.2 + rr() * 0.5, rr() * 6.28, hslHex(0.3, 0.5, 0.46)]); collide(x, z, 0.5); } else fl.push([x, y, z, 1.6, rr() * 6.28, rr() < 0.5 ? 0xF7B81C : 0x8E5AD9]); });
-    D.veg('palm', palms); D.veg('saguaro', cacti); D.veg('barrel', barrels); D.veg('flowers', fl);
+    [[-4.9, 0.1, 1.5], [0, 1.6, 1.5], [4.9, 0.1, 1.5]].forEach(function (q) { var w = local(g, q[0], q[1]); collide(w[0], w[1], q[2]); });
+    fewTrees(pl, 14.2, [2.0, -2.0, 2.9]);
   }
 
   /* ---------- ground lettering and arrows ---------- */
@@ -353,18 +291,26 @@
     atlas.title2 = atlas.slot(640, 142, faceTitle('PAPERS', '4 DOCUMENTS · 2 WAYS TO WORK', C.ink, C.cream, C.yellow));
     atlas.title3 = atlas.slot(640, 153, faceTitle('CONTACT', '', C.ink, C.yellow));
     atlas.jw = atlas.slot(512, 232, faceArrow(['Showroom', 'Packages', 'Papers', 'Contact'], 1)); atlas.je = atlas.slot(512, 232, faceArrow(['Contact', 'Papers', 'Packages', 'Showroom'], -1));
+    // proper buildings (real-build.js): one per stop and side spot, with its name on the fascia
+    var BD = D.BD = {}, RB = MC.RB;
+    if (RB) P.forEach(function (pl) { var bd = RB.make(pl.slug, pl.kind === 'step' ? 2.4 : 0); if (!bd) return; BD[pl.slug] = bd; bd.face = atlas.slot(Math.round(112 * bd.sign.w / bd.sign.h), 112, faceName(pl.name.toUpperCase())); });
+    function setBuilding(pl, x, z, ry, signs) { // place a building, its colliders and its name
+      var bd = BD[pl.slug]; place(bd.group, x, pl.sy + 0.02, z, ry); bd.solids.forEach(function (q) { var w = local(bd.group, q[0], q[1]); collide(w[0], w[1], q[2]); });
+      var sp = local(bd.group, bd.sign.x, bd.sign.z); signs.add(bd.face, bd.sign.w, bd.sign.h, [sp[0], pl.sy + 0.02 + bd.sign.y, sp[1]], ry); return bd;
+    }
     var mats = atlas.materials();
 
     // step landmarks, each with a name board by the road, lamps, benches and planting
     var misc = new K.Bag(), msg = new Signs(atlas), lamps = [], benches = [], fences = [], barriers = [], fenceD = 0;
     P.forEach(function (pl) {
       if (pl.kind !== 'step') return;
-      var l = K.landmarks[pl.i](); place(l, pl.sx, pl.sy - 0.02, pl.sz, facing(-pl.nx, -pl.nz), 1.4); collide(pl.sx, pl.sz, 5.4); collide(pl.sx - pl.tx * 3.6, pl.sz - pl.tz * 3.6, 3.6); collide(pl.sx + pl.tx * 3.6, pl.sz + pl.tz * 3.6, 3.6);
+      if (BD[pl.slug]) setBuilding(pl, pl.sx, pl.sz, facing(-pl.nx, -pl.nz), msg);
+      else { var l = K.landmarks[pl.i](); place(l, pl.sx, pl.sy - 0.02, pl.sz, facing(-pl.nx, -pl.nz), 1.4); collide(pl.sx, pl.sz, 5.4); collide(pl.sx - pl.tx * 3.6, pl.sz - pl.tz * 3.6, 3.6); collide(pl.sx + pl.tx * 3.6, pl.sz + pl.tz * 3.6, 3.6); }
       var bx = pl.x + pl.nx * 6.6 - pl.tx * 9.5, bz = pl.z + pl.nz * 6.6 - pl.tz * 9.5, by = D.heightAt(bx, bz), ry = facing(-pl.nx * 0.55 - pl.tx, -pl.nz * 0.55 - pl.tz);
       board(misc, 4.2, 2.1, [bx, by + 3.0, bz], ry, DK, true); msg.add(atlas.step[pl.i], 4.2, 2.1, [bx + Math.sin(ry) * 0.01, by + 3.0, bz + Math.cos(ry) * 0.01], ry); collide(bx, bz, 1.5);
-      [-1, 1].forEach(function (s) { var lx = pl.x + pl.nx * 5.6 + pl.tx * s * 12, lz = pl.z + pl.nz * 5.6 + pl.tz * s * 12; lamps.push([lx, D.heightAt(lx, lz), lz, 1, facing(-pl.nx, -pl.nz) - PI / 2]); collide(lx, lz, 0.35); var qx = pl.sx + pl.tx * s * 9.5 - pl.nx * 3, qz = pl.sz + pl.tz * s * 9.5 - pl.nz * 3; benches.push([qx, D.heightAt(qx, qz), qz, 1.25, facing(-pl.nx, -pl.nz)]); collide(qx, qz, 1.1); });
+      [-1, 1].forEach(function (s) { var lx = pl.x + pl.nx * 5.6 + pl.tx * s * 12, lz = pl.z + pl.nz * 5.6 + pl.tz * s * 12; lamps.push([lx, D.heightAt(lx, lz), lz, 1, facing(-pl.nx, -pl.nz) - PI / 2]); collide(lx, lz, 0.35); });
       // a low fence behind the scene so it reads as a place
-      for (var f = -4; f <= 4; f++) { var fx = pl.sx + pl.nx * 9.2 + pl.tx * f * 2.5, fz = pl.sz + pl.nz * 9.2 + pl.tz * f * 2.5; fences.push([fx, D.heightAt(fx, fz), fz, 1, facing(pl.nx, pl.nz)]); }
+      for (var f = -4; f <= 4 && !BD[pl.slug]; f++) { var fx = pl.sx + pl.nx * 9.2 + pl.tx * f * 2.5, fz = pl.sz + pl.nz * 9.2 + pl.tz * f * 2.5; fences.push([fx, D.heightAt(fx, fz), fz, 1, facing(pl.nx, pl.nz)]); }
       groundText(pl.name, D.loop[(pl.li - 13 + D.loop.length) % D.loop.length], Math.min(6.2, 2 + pl.name.length * 0.62));
     });
     mark('landmarks', 0.78);
@@ -390,8 +336,8 @@
     for (i = 8; i < X.length - 8; i += 16) { var c = X[i], sd2 = (i / 16) % 2 ? 1 : -1, cx = c.x - c.tz * 5.4 * sd2, cz = c.z + c.tx * 5.4 * sd2; lamps.push([cx, D.heightAt(cx, cz), cz, 1, facing(c.tx, c.tz) + (sd2 > 0 ? PI : 0)]); collide(cx, cz, 0.35); }
     // fences: runs on the outside of the ring road between places, in the open country
     for (i = 0; i < 0; i++) { var fp = L[i]; if (Math.floor(i / 24) % 3 === 0) continue; var out = (fp.x * -fp.tz + fp.z * fp.tx) > 0 ? 1 : -1, ox = fp.x - fp.tz * 7.6 * out, oz = fp.z + fp.tx * 7.6 * out, skip = false; P.forEach(function (pl) { if (Math.hypot(pl.sx - ox, pl.sz - oz) < pl.sr + 9) skip = true; }); if (skip || D.heightAt(ox, oz) < 0.8) continue; if (fenceD + 2 > 2.5) { fences.push([ox, D.heightAt(ox, oz), oz, 1, facing(fp.tx, fp.tz) + PI / 2]); fenceD = 0; } else fenceD += 2; }
-    [[L[5], 1], [L[L.length - 5], 1], [L[Math.round(L.length / 2) + 5], -1], [L[Math.round(L.length / 2) - 5], -1]].forEach(function (q) { var p = q[0], out = (p.x * -p.tz + p.z * p.tx) > 0 ? 1 : -1, bx = p.x - p.tz * 6.4 * out, bz = p.z + p.tx * 6.4 * out; barriers.push([bx, D.heightAt(bx, bz), bz, 1, facing(p.tx, p.tz) + PI / 2]); collide(bx, bz, 1); });
-    scatter(lampPost(), lamps); scatter(bench(), benches); scatter(fence(), fences, false); scatter(barrier(), barriers);
+    [].forEach(function (q) { var p = q[0], out = (p.x * -p.tz + p.z * p.tx) > 0 ? 1 : -1, bx = p.x - p.tz * 6.4 * out, bz = p.z + p.tx * 6.4 * out; barriers.push([bx, D.heightAt(bx, bz), bz, 1, facing(p.tx, p.tz) + PI / 2]); collide(bx, bz, 1); });
+    scatter(lampPost(), lamps); if (benches.length) scatter(bench(), benches); if (fences.length) scatter(fence(), fences, false); if (barriers.length) scatter(barrier(), barriers);
     D.lampList = lamps;
     var mg = misc.build(); msg.build(mats, mg); place(mg, 0, 0, 0, 0);
     arrows(); beacons();

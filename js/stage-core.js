@@ -374,7 +374,7 @@
     Object.keys(G).forEach(function (kd) { L[kd] = []; });
     var FLOWER = [0xE8447A, 0xF7B81C, 0xE4572E, 0x8E5AD9, 0xF08FB0, 0x3F8FE0, 0xD9344A];
     function hsl(h, sv, l) { return _c.setHSL(h, sv, l).getHex(); }
-    function nearSite(tx, tz, pad) { var n; for (n = 0; n < P.length; n++) if (Math.hypot(tx - P[n].sx, tz - P[n].sz) < P[n].sr + pad) return true; for (n = 0; n < SETS.length; n++) if (Math.hypot(tx - SETS[n].x, tz - SETS[n].z) < SETS[n].r + pad - 1) return true; return false; }
+    function nearSite(tx, tz, pad) { var n; for (n = 0; n < P.length; n++) if (Math.hypot(tx - P[n].sx, tz - P[n].sz) < P[n].sr + pad + (P[n].kind === 'step' ? 6 : 0) || (P[n].kind === 'step' && Math.hypot(tx - P[n].x, tz - P[n].z) < 22)) return true; for (n = 0; n < SETS.length; n++) if (Math.hypot(tx - SETS[n].x, tz - SETS[n].z) < SETS[n].r + pad - 1) return true; return false; }
     var TREE = { oak: 1, poplar: 1, acacia: 1, pine: 1, spruce: 1 }, kept = [], CAP = D.q.lite ? 110 : 230;
     function put(kind, x, z, sc, tint, cr, sy) { // simple and clean: a few well spaced trees, nothing else scattered
       count++; if (!TREE[kind] || kept.length >= CAP) return; for (var kq = 0; kq < kept.length; kq++) if (Math.abs(kept[kq][0] - x) < 15 && Math.abs(kept[kq][1] - z) < 15) return; var cs0 = D.cornerSpot; if (cs0 && Math.hypot(x - cs0.cx, z - cs0.cz) < 24) return; kept.push([x, z]); count--;
@@ -438,6 +438,9 @@
     }
     D.wind = { value: 0 };
     var vm = tintMat(std({ vertexColors: true, roughness: 0.9 }), true), vs = tintMat(std({ vertexColors: true, roughness: 0.92 }), false), v2 = tintMat(std({ vertexColors: true, roughness: 0.9, side: T.DoubleSide }), true);
+    // tidy trees beside each stop's building: two flanking it, one at a front corner of the forecourt
+    P.forEach(function (pl, n) { if (pl.kind !== 'step' || !L.oak) return; var ux = -pl.nz, uz = pl.nx, wd = pl.slug === 'go-live' ? 11.6 : pl.slug === 'build' ? 10.8 : 9.8;
+      [[-wd - 2.6, -3.4, 1.1], [wd + 2.2, -4.2, 0.95], [n % 2 ? wd + 1.6 : -wd - 1.6, 4.6, 0.85]].forEach(function (q, k) { var x = pl.sx + ux * q[0] + pl.nx * -q[1], z = pl.sz + uz * q[0] + pl.nz * -q[1]; L.oak.push([x, D.heightAt(x, z) - 0.05, z, q[2], (n * 1.7 + k * 2.1) % 6.28, hsl(0.27 + (k % 2) * 0.03, 0.52, 0.44), 1]); col2.push({ x: x, z: z, r: 0.3 * q[2] + 0.15 }); }); });
     D.vegLists = L; D.vegMeshes = {}; Object.keys(L).forEach(function (kind) { if (L[kind].length) D.vegMeshes[kind] = instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, L[kind], D.q.lite ? false : !Scn.noShadow[kind]); });
     D.veg = function (kind, list) { if (!TREE[kind]) return; if (list.length && G[kind]) instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, list, D.q.lite ? false : !Scn.noShadow[kind]); };
     D.vegMat = vm; D.vegCount = count; D.treeGeos = G; D.vegKinds = {}; Object.keys(L).forEach(function (kd) { D.vegKinds[kd] = L[kd].length; });
