@@ -304,7 +304,7 @@
       var q = loopXZ((s + 0.5) / 8 * Math.PI * 2), li = loopNear(q[0], q[1]), p = loop[li], out = (p.x * -p.tz + p.z * p.tx) > 0 ? 1 : -1, nx = -p.tz * out, nz = p.tx * out;
       P.push({ kind: 'step', i: s, slug: MC.STEPS[s].slug, name: MC.STEPS[s].name, x: p.x, z: p.z, r: 9, li: li, tx: p.tx, tz: p.tz, sx: p.x + nx * 17.5, sz: p.z + nz * 17.5, nx: nx, nz: nz, sr: 10, blend: 8 });
     }
-    [['showroom', 'Showroom', -84, -52, 38, 9], ['packages', 'Packages', -28, 32, 21, 8], ['papers', 'Papers', 30, -28, 17, 7.5], ['contact', 'Contact', 88, 27, 13, 7]].forEach(function (d, n) {
+    [['showroom', 'Showroom', -78, -43, 38, 9], ['packages', 'Packages', -28, 32, 21, 8], ['papers', 'Papers', 30, -28, 17, 7.5], ['contact', 'Contact', 88, 27, 13, 7]].forEach(function (d, n) {
       var c = crossAt(d[2]), side = d[3] < c.z ? -1 : 1;
       P.push({ kind: 'side', i: 8 + n, slug: d[0], name: d[1], x: d[2], z: d[3], r: d[5], sx: d[2], sz: d[3], sr: d[4], blend: 10, jx: c.x, jz: c.z, side: side, paved: true });
     });
