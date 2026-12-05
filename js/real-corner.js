@@ -158,15 +158,15 @@
     g.lineTo(w, h); g.fill();
     var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
-  /* fascia sign atlas: top half the studio name, bottom half SHOWROOM */
+  /* fascia sign atlas: top half the studio name, bottom half the same name in amber for the corner */
   function signTexture() {
     var c = canvas(1024, 256), g = c.getContext('2d');
     g.fillStyle = '#0c1018'; g.fillRect(0, 0, 1024, 256);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff4dc';
     g.font = '700 84px "Helvetica Neue", Arial, sans-serif'; if (g.letterSpacing !== undefined) g.letterSpacing = '6px';
     g.fillText('MIND CURATOR STUDIO', 512, 66, 990);
-    g.font = '600 64px "Helvetica Neue", Arial, sans-serif'; if (g.letterSpacing !== undefined) g.letterSpacing = '22px';
-    g.fillStyle = '#ffc56a'; g.fillText('SHOWROOM', 512, 194, 900);
+    g.font = '700 70px "Helvetica Neue", Arial, sans-serif'; if (g.letterSpacing !== undefined) g.letterSpacing = '5px';
+    g.fillStyle = '#ffc56a'; g.fillText('MIND CURATOR STUDIO', 512, 194, 940);
     var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   }
   /* visor line-art (white on black; tinted by the glow colour): our own MC mark and a few circuit lines */
@@ -300,7 +300,7 @@
       s = -SE + 2 * SE * i / n; if (Math.abs(s - DOOR) < 1.2) continue;
       bag.add('glow', sweep([[0.105, GY0 + 0.1], [0.105, GY1 - 0.1]], s - 0.035, s + 0.035, { arc: 1 }), cols[(i / 3) % 6]);
     }
-    // fascia sign: name on both straight facades, SHOWROOM wrapped round the corner
+    // fascia sign: name on both straight facades, the name again wrapped round the corner
     var sy0 = GY1 + 0.12, sy1 = Y0 - 0.1, half = 3.6;
     function signStrip(sc, hw, v0, v1) {
       var g = sweep([[0.135, sy0], [0.135, sy1]], sc - hw, sc + hw, { arc: arc, uv: [sc - hw, sc + hw] }), u = g.attributes.uv, k;

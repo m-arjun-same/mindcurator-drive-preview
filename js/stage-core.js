@@ -315,7 +315,8 @@
     SETS.forEach(function (d) { sites.push({ x: d.x, z: d.z, r: d.r, blend: 7, h: baseH(d.x, d.z) + 0.2 }); });
     (function () { // the robot screen building: beside the first stretch of road, on stop 1's side just ahead of the spawn point, corner turned to the spawn point
       var f = P[0], p = loop[(f.li - 21 + loop.length) % loop.length], sd = (f.nx * -p.tz + f.nz * p.tx) > 0 ? 1 : -1, nx = -p.tz * sd, nz = p.tx * sd, dx = -p.tx - nx, dz = -p.tz - nz, l = Math.hypot(dx, dz); dx /= l; dz /= l;
-      var ox = p.x + nx * 15, oz = p.z + nz * 15; D.cornerSpot = { x: ox, z: oz, dx: dx, dz: dz, cx: ox - dx * 12.7, cz: oz - dz * 12.7 };
+      var ox = p.x + nx * 15, oz = p.z + nz * 15, sp0 = loop[(f.li - 38 + loop.length) % loop.length]; dx = sp0.x - ox; dz = sp0.z - oz; l = Math.hypot(dx, dz); dx /= l; dz /= l; D.spawnK = -38; // the rounded corner (screen + robot) looks straight back up the road at the spawn point
+      D.cornerSpot = { x: ox, z: oz, dx: dx, dz: dz, cx: ox - dx * 12.7, cz: oz - dz * 12.7 };
       sites.push({ x: D.cornerSpot.cx, z: D.cornerSpot.cz, r: 17, blend: 8, h: baseH(p.x, p.z) + 0.15 });
     })();
     // short lanes from the cross road into each side spot

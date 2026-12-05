@@ -188,7 +188,11 @@
     var C = D.camera, sp = Math.abs(st.fwd), tx, ty, tz, lx, ly, lz, k = 5, fov = 55, portrait = D.vh > D.vw, inp = S.input;
     if (Drive.free) { var fr = Drive.free; C.position.set(fr[0], fr[1], fr[2]); C.lookAt(fr[3], fr[4], fr[5]); if (C.fov !== (fr[6] || 55)) { C.fov = fr[6] || 55; C.updateProjectionMatrix(); } if (cam.off) { C.clearViewOffset(); cam.off = false; } return; } // test hook: a fixed camera
     if (cam.mode === 'start') { // slow orbit around the parked car
-      var a = t * 0.08 + 0.6, rr = portrait ? 15 : 14; tx = st.x + Math.cos(a) * rr; tz = st.z + Math.sin(a) * rr; ty = st.y + 4.6; lx = st.x; ly = st.y + (portrait ? 2.4 : 1.2); lz = st.z; k = 2.5; fov = portrait ? 62 : 46;
+      var cs = D.cornerSpot;
+      if (cs) { // opening shot: the car in front, the robot screen building standing whole behind it; a slow sway, not an orbit
+        var sw = Math.sin(t * 0.16) * 0.1, bk = portrait ? 17 : 11, ya = st.th + (portrait ? 0 : 0.2) + sw; tx = st.x - Math.cos(ya) * bk; tz = st.z + Math.sin(ya) * bk; ty = st.y + (portrait ? 3.4 : 2.5);
+        var m = portrait ? 0.62 : 0.55; lx = st.x + (cs.x - st.x) * m; lz = st.z + (cs.z - st.z) * m; ly = st.y + (portrait ? 7.2 : 5.2); k = 2.5; fov = portrait ? 62 : 46;
+      } else { var a = t * 0.08 + 0.6, rr = portrait ? 15 : 14; tx = st.x + Math.cos(a) * rr; tz = st.z + Math.sin(a) * rr; ty = st.y + 4.6; lx = st.x; ly = st.y + (portrait ? 2.4 : 1.2); lz = st.z; k = 2.5; fov = portrait ? 62 : 46; }
     } else if (cam.mode === 'intro') { // fly in from high above, down to the chase position
       cam.t += dt; var u = ease(cam.t / 2.8), e = 1 - u; chaseGoal(_v, st.th + e * 1.9, 8.2 + e * 120, 3.3 + e * 130); tx = _v.x; ty = _v.y; tz = _v.z; lx = st.x; ly = st.y + 1.3; lz = st.z; k = 30; fov = 55 + e * 6; cam.yaw = st.th; if (cam.t >= 2.8) cam.mode = 'chase';
     } else if (cam.mode === 'place') { // a slow orbit of the place while its panel is open
@@ -210,7 +214,7 @@
     cam.shake = damp(cam.shake, 0, 5, dt); var sh = (cam.mode === 'chase' ? c01((sp - 14) / 22) * 0.035 + (st.onRoad ? 0 : c01(sp / 14) * 0.03) : 0) + cam.shake * 0.25;
     C.position.set(cam.x + Math.sin(t * 31) * sh, cam.y + Math.sin(t * 43 + 1) * sh, cam.z + Math.sin(t * 37 + 2) * sh); C.lookAt(cam.lx, cam.ly, cam.lz);
     // keep the subject clear of the open sheet: shift the picture, not the DOM
-    var sheet = S.sheet || 0, ox = 0, oy = 0; if (S.state === 'panel' && sheet) { if (sheet.side) ox = sheet.side / 2; else oy = sheet.bottom / 2; } else if (cam.mode === 'start') { if (portrait) oy = D.vh * 0.3; else ox = -D.vw * 0.2; }
+    var sheet = S.sheet || 0, ox = 0, oy = 0; if (S.state === 'panel' && sheet) { if (sheet.side) ox = sheet.side / 2; else oy = sheet.bottom / 2; } else if (cam.mode === 'start') { if (portrait) oy = D.vh * 0.35; else ox = -D.vw * 0.2; }
     cam.sx = damp(cam.sx, ox, 5, dt); cam.sy = damp(cam.sy, oy, 5, dt);
     if (Math.abs(cam.sx) > 0.5 || Math.abs(cam.sy) > 0.5) { C.setViewOffset(D.vw, D.vh, cam.sx, cam.sy, D.vw, D.vh); cam.off = true; } else if (cam.off) { C.clearViewOffset(); cam.off = false; }
   }
@@ -251,7 +255,7 @@
   Drive.init = function () {
     S.world = { grid: D.grid, roads: D.roads, places: D.places, waterY: D.WATER_Y };
     buildAir(); buildCar(S.vehicle); S.target = nextTarget();
-    var first = D.places[0], L = D.loop, p = L[(first.li - 26 + L.length) % L.length]; st.x = p.x; st.z = p.z; st.th = Math.atan2(-p.tz, p.tx); poseCar(0); cam.yaw = st.th; snapCam(); var a0 = performance.now() / 1000 * 0.08 + 0.6, r0 = window.innerHeight > window.innerWidth ? 15 : 14; cam.x = st.x + Math.cos(a0) * r0; cam.z = st.z + Math.sin(a0) * r0; cam.y = st.y + 4.6; cam.ly = st.y + 1.5; cam.fov = window.innerHeight > window.innerWidth ? 62 : 46; logic(0);
+    var first = D.places[0], L = D.loop, p = L[(first.li + (D.spawnK || -26) + L.length) % L.length]; st.x = p.x; st.z = p.z; st.th = Math.atan2(-p.tz, p.tx); poseCar(0); cam.yaw = st.th; snapCam(); var pt0 = window.innerHeight > window.innerWidth, bk0 = pt0 ? 17 : 11, ya0 = st.th + (pt0 ? 0 : 0.2); cam.x = st.x - Math.cos(ya0) * bk0; cam.z = st.z + Math.sin(ya0) * bk0; cam.y = st.y + (pt0 ? 3.4 : 2.5); if (D.cornerSpot) { cam.lx = st.x + (D.cornerSpot.x - st.x) * 0.55; cam.lz = st.z + (D.cornerSpot.z - st.z) * 0.55; cam.ly = st.y + 5.2; } else cam.ly = st.y + 1.5; cam.fov = window.innerHeight > window.innerWidth ? 62 : 46; logic(0);
     D.resize(); running = true; lastT = performance.now(); requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', function () { lastT = performance.now(); acc = 0; });
   };
