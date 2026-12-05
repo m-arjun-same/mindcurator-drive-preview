@@ -333,18 +333,18 @@
       }
       if (!land0) continue;
       var tg = new T.BufferGeometry(); tg.setAttribute('position', new T.BufferAttribute(pos, 3)); tg.setAttribute('normal', new T.BufferAttribute(nor, 3)); tg.setAttribute('color', new T.BufferAttribute(col, 3)); tg.setAttribute('uv', new T.BufferAttribute(uvs, 2)); tg.setIndex(idx);
-      var tm = new T.Mesh(tg, gmat); tm.receiveShadow = true; tm.matrixAutoUpdate = false; scene.add(tm);
+      var tm = new T.Mesh(tg, gmat); tm.userData.terrain = true; tm.receiveShadow = true; tm.matrixAutoUpdate = false; scene.add(tm);
     }
     var ht = new T.DataTexture(hmap, NX + 1, NZ + 1, T.RedFormat, T.UnsignedByteType); ht.minFilter = ht.magFilter = T.LinearFilter; ht.unpackAlignment = 1; ht.needsUpdate = true;
     water = new T.Mesh(new T.PlaneGeometry(3600, 3600), D.q.lite ? new T.MeshBasicMaterial({ color: 0x4fb0cc }) : new T.ShaderMaterial({ uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { uT: { value: 0 }, uSun: { value: sunDir.clone() }, uDeep: { value: new T.Color(0x176a98) }, uShallow: { value: new T.Color(0x58c2c4) }, uSky: { value: new T.Color(SKYHOR).lerp(new T.Color(SKYTOP), 0.35) }, uH: { value: null }, uRect: { value: new T.Vector4(X0, Z0, SW, SD) } }]), vertexShader: WV, fragmentShader: WF, fog: true }));
-    if (water.material.uniforms) water.material.uniforms.uH.value = ht; water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y; water.matrixAutoUpdate = false; water.updateMatrix(); scene.add(water);
+    if (water.material.uniforms) water.material.uniforms.uH.value = ht; water.userData.water = true; water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y; water.matrixAutoUpdate = false; water.updateMatrix(); scene.add(water);
     mark('terrain', 0.5);
 
     // roads, shoulders, lanes, posts
     var rtx = roadTexture(), rmat = std({ map: rtx, roughness: 0.82 }), smat = std({ color: 0xb98848, roughness: 1 }); rmat.polygonOffset = true; rmat.polygonOffsetFactor = -2; rmat.polygonOffsetUnits = -2; smat.polygonOffset = true; smat.polygonOffsetFactor = -1; smat.polygonOffsetUnits = -1;
     var rmat2 = rmat.clone(); rmat2.polygonOffsetFactor = -1.5; rmat2.polygonOffsetUnits = -1.5; D.roadMat = rmat; D.paveMat = std({ map: paverTexture(), roughness: 0.9 }); D.paveMat.polygonOffset = true; D.paveMat.polygonOffsetFactor = -1; D.paveMat.polygonOffsetUnits = -1;
-    [ribbon(loop, ROAD_HW + 1.1, 0.05, smat, 10, true), ribbon(cross, ROAD_HW + 1.1, 0.05, smat, 10), ribbon(cross, ROAD_HW, 0.1, rmat2, 12), ribbon(loop, ROAD_HW, 0.13, rmat, 12, true)].forEach(function (m) { m.matrixAutoUpdate = false; scene.add(m); });
-    D.spurs.forEach(function (sp) { var m = ribbon(sp, 2.6, 0.08, D.paveMat, 10); m.matrixAutoUpdate = false; scene.add(m); });
+    [ribbon(loop, ROAD_HW + 1.1, 0.05, smat, 10, true), ribbon(cross, ROAD_HW + 1.1, 0.05, smat, 10), ribbon(cross, ROAD_HW, 0.1, rmat2, 12), ribbon(loop, ROAD_HW, 0.13, rmat, 12, true)].forEach(function (m, n) { m.userData[n < 2 ? 'shoulder' : 'road'] = true; m.matrixAutoUpdate = false; scene.add(m); });
+    D.spurs.forEach(function (sp) { var m = ribbon(sp, 2.6, 0.08, D.paveMat, 10); m.userData.pave = true; m.matrixAutoUpdate = false; scene.add(m); });
     var posts = [], np = Math.floor(loop.len / 9);
     for (s = 1; s < np; s++) { var pp = loop[Math.round(s * 9 / 2) % loop.length], sd = s % 2 ? 1 : -1, px = pp.x - pp.tz * (ROAD_HW + 0.75) * sd, pz = pp.z + pp.tx * (ROAD_HW + 0.75) * sd; posts.push([px, D.heightAt(px, pz), pz, 1, 0, 0xffffff]); }
     instancedChunks(K.merge([{ g: K.rbox(0.1, 0.66, 0.1, 0.035), c: 0xF4EEDD, m: K.mx([0, 0.32, 0]) }, { g: K.rbox(0.115, 0.13, 0.115, 0.035), c: 0xD43D2A, m: K.mx([0, 0.52, 0]) }]), std({ vertexColors: true, roughness: 0.7 }), posts);
@@ -417,7 +417,7 @@
     }
     D.wind = { value: 0 };
     var vm = tintMat(std({ vertexColors: true, roughness: 0.9 }), true), vs = tintMat(std({ vertexColors: true, roughness: 0.92 }), false), v2 = tintMat(std({ vertexColors: true, roughness: 0.9, side: T.DoubleSide }), true);
-    Object.keys(L).forEach(function (kind) { if (L[kind].length) instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, L[kind], D.q.lite ? false : !Scn.noShadow[kind]); });
+    D.vegLists = L; D.vegMeshes = {}; Object.keys(L).forEach(function (kind) { if (L[kind].length) D.vegMeshes[kind] = instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, L[kind], D.q.lite ? false : !Scn.noShadow[kind]); });
     D.veg = function (kind, list) { if (list.length && G[kind]) instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, list, D.q.lite ? false : !Scn.noShadow[kind]); };
     D.vegMat = vm; D.vegCount = count; D.treeGeos = G; D.vegKinds = {}; Object.keys(L).forEach(function (kd) { D.vegKinds[kd] = L[kd].length; });
     // set pieces in the open country
@@ -448,6 +448,7 @@
     // colliders into a hash grid
     var CG = 8, cgrid = {}; D.colliders.forEach(function (c) { var x0 = Math.floor((c.x - c.r - 2) / CG), x1 = Math.floor((c.x + c.r + 2) / CG), z0 = Math.floor((c.z - c.r - 2) / CG), z1 = Math.floor((c.z + c.r + 2) / CG); for (var a = x0; a <= x1; a++) for (var b = z0; b <= z1; b++) (cgrid[a + ',' + b] = cgrid[a + ',' + b] || []).push(c); });
     D.collidersNear = function (x, z) { return cgrid[Math.floor(x / CG) + ',' + Math.floor(z / CG)]; };
+    if (MC.Real) MC.Real.apply(D, mark);
     window.addEventListener('resize', D.resize); applyQ();
     D.ready = true; D.buildMs = Math.round(performance.now() - t0); mark('ready', 1);
   };

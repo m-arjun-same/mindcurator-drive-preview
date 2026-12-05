@@ -25,7 +25,7 @@
   function boot() {
     if (/[?&]nogl=1/.test(QS) || !hasGL()) return fail('This browser cannot show the 3D drive, so here is everything as a page.');
     failTimer = setTimeout(function () { fail('The 3D drive took too long to start, so here is everything as a page.'); }, 45000);
-    var list = ['vendor/three.iife.min.js', 'js/kit.js', 'js/scenery.js', 'js/vehicles.js', 'js/landmarks.js', 'js/stage-core.js', 'js/stage-places.js', 'js/stage-car.js'], i = 0;
+    var list = ['vendor/three.iife.min.js', 'js/kit.js', 'js/scenery.js', 'js/vehicles.js', 'js/landmarks.js', 'js/real-tex.js', 'js/real-sky.js', 'js/real-ground.js', 'js/real-veg.js', 'js/real.js', 'js/stage-core.js', 'js/stage-places.js', 'js/stage-car.js'], i = 0;
     progress(0.04, 'Loading the engine');
     var chain = Promise.resolve(); list.forEach(function (src) { chain = chain.then(function () { return loadScript(src); }).then(function () { i++; progress(0.04 + i / list.length * 0.22); }); });
     var fonts = d.fonts && d.fonts.load ? Promise.all(['400 40px Anton', '500 20px "DM Sans"', '700 20px "DM Sans"', '400 40px Yellowtail'].map(function (f) { return d.fonts.load(f); })).catch(function () {}) : Promise.resolve();
