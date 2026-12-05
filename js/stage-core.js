@@ -24,9 +24,11 @@
     try { var gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''; } catch (e) {}
     var soft = /swiftshader|llvmpipe|software|basic render/i.test(name), mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 700;
     var mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
-    var tier = pick ? { high: 2, mid: 1, low: 0 }[pick] : soft ? 0 : (mobile && (mem <= 4 || cores <= 4)) ? 0 : mobile ? 1 : 2;
+    var base = (mobile || mem <= 4 || cores <= 4) ? 0 : 1; // auto never starts on high; the meter steps down from here
+    var tier = pick ? { high: 2, mid: 1, low: 0 }[pick] : soft ? 0 : base;
     var lite = soft && !pick, cap = mobile ? 1.5 : 2;
-    D.q = { tier: tier, lock: !!pick, soft: soft, mobile: mobile, lite: lite, cap: cap, step: 0, acc: 0, n: 0, last: 0 };
+    D.q = { tier: tier, lock: !!pick, soft: soft, mobile: mobile, lite: lite, cap: cap, base: base, step: 0, acc: 0, n: 0, last: 0, seen: 0, grassK: 1, leafShadow: true };
+    var sm = /[?&]slow=([0-9.]+)/.exec(location.search); D.q.slow = sm ? parseFloat(sm[1]) : 0; // test flag: pretend every frame took this many ms
     tierValues(); D.q.veg = lite ? 0.25 : [0.5, 0.8, 1][tier]; D.q.cell = lite ? 4 : 2; D.q.env = !lite;
     S.tier = tier;
   }
@@ -34,28 +36,38 @@
     var q = D.q, t = q.tier;
     q.pr = q.lite ? 0.6 : Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][t], q.cap);
     var prm = /[?&]pr=([0-9.]+)/.exec(location.search); if (prm) q.pr = Math.max(0.3, Math.min(2, parseFloat(prm[1]) || 1)); // test flag: fixed pixel ratio
-    q.shadows = t > 0 && !q.lite; q.size = t > 1 ? 2048 : 1024; q.post = t > 1 && !q.lite;
+    q.shadows = t > 0 && !q.lite; q.size = t > 1 ? 2048 : 1024; q.post = t > 1 && !q.lite; q.grassK = 1; q.leafShadow = true; q.far = [150, 210, 320][t];
   }
   function applyQ() {
     var q = D.q; renderer.setPixelRatio(q.pr); sun.castShadow = q.shadows;
     if (sun.shadow.mapSize.x !== q.size) { sun.shadow.mapSize.set(q.size, q.size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     if (!q.post && post) disposePost();
     document.documentElement.setAttribute('data-post', q.post ? '1' : '0');
+    (D.qHooks || []).forEach(function (f) { f(q); });
     D.resize(); S.tier = q.tier; S.emit('tier', q.tier);
   }
   D.setQuality = function (name) { // 'auto' | 'high' | 'mid' | 'low' : runtime switch (geometry density stays as built)
     var q = D.q; S.quality = name; S.save(); if (q.lite && name === 'auto') return;
-    if (name === 'auto') { q.lock = false; q.tier = q.mobile ? 1 : 2; q.step = 0; } else { q.lock = true; q.tier = { high: 2, mid: 1, low: 0 }[name]; }
+    if (name === 'auto') { q.lock = false; q.tier = q.base; q.step = 0; q.seen = 0; } else { q.lock = true; q.tier = { high: 2, mid: 1, low: 0 }[name]; }
     q.lite = false; tierValues(); applyQ();
   };
-  function stepDown() {
-    var q = D.q; if (q.lock || q.lite || q.step >= 4) return; q.step++;
-    if (q.post) q.post = false; else if (q.pr > 1.25) q.pr = 1.25; else if (q.shadows) q.shadows = false; else q.pr = Math.max(0.75, q.pr - 0.25);
+  function stepDown() { // pixel ratio first, then effects, then shadows, then density
+    var q = D.q; if (q.lock || q.lite || q.step >= 6) return; q.step++;
+    if (q.step === 1) q.pr = Math.min(q.pr, 1);
+    else if (q.step === 2) { q.post = false; q.leafShadow = false; q.grassK = 0.5; }
+    else if (q.step === 3) { q.shadows = false; q.far = Math.min(q.far, 150); }
+    else if (q.step === 4) { q.pr = Math.min(q.pr, 0.8); q.grassK = 0.25; }
+    else if (q.step === 5) { q.grassK = 0; q.far = 110; }
+    else q.pr = Math.min(q.pr, 0.62);
     applyQ();
   }
-  function meter(dtMs) {
-    var q = D.q; if (dtMs > 400 || q.lock) { q.acc = q.n = 0; return; }
-    q.acc += dtMs; q.n++; if (q.n >= 45) { S.fps = Math.round(1000 / (q.acc / q.n)); if (q.acc / q.n > 40) stepDown(); q.acc = q.n = 0; }
+  D.stepDown = stepDown;
+  function meter(dtMs) { // the first seconds use a short window and a 40 fps bar, later a longer window and a 30 fps bar
+    var q = D.q; if (q.lock) { q.acc = q.n = 0; return; }
+    if (q.slow) dtMs = q.slow;
+    if (q.seen++ < 8) return; // shader compile frames
+    var early = q.seen < 400, win = early ? 20 : 45, bar = early ? 25 : 33;
+    q.acc += dtMs; q.n++; if (q.n >= win || (early && q.acc > 1200 && q.n >= 6)) { var avg = q.acc / q.n; S.fps = Math.round(1000 / avg); if (avg > bar) stepDown(); q.acc = q.n = 0; }
   }
   function std(o) {
     if (D.q.lite) { var l = {}; ['color', 'map', 'vertexColors', 'side', 'transparent', 'opacity'].forEach(function (k) { if (o && o[k] != null) l[k] = o[k]; }); return new T.MeshLambertMaterial(l); }
@@ -298,9 +310,14 @@
     });
     P.forEach(function (pl) { sites.push({ x: pl.sx, z: pl.sz, r: pl.sr, blend: pl.blend, h: baseH(pl.sx, pl.sz) }); });
     // open-country set pieces get a level pad too (dropped if a road turns out to be too close)
-    SETS = [{ k: 'barn', x: 10, z: 54, r: 10, ry: 0.5 }, { k: 'windmill', x: 2, z: -62, r: 5.5, ry: 0.4 }, { k: 'cabin', x: -64, z: 55, r: 7.5, ry: -1.91 }, { k: 'camp', x: 118, z: -30, r: 8.5, ry: 2.2 }, { k: 'tower', x: 122, z: 38, r: 4.5, ry: 0.3 }, { k: 'arch', x: 70, z: -73, r: 7.5, ry: 0.5 }]
+    SETS = [{ k: 'barn', x: 10, z: 54, r: 10, ry: 0.5 }, { k: 'windmill', x: 2, z: -62, r: 5.5, ry: 0.4 }, { k: 'cabin', x: -64, z: 55, r: 7.5, ry: -1.91 }, { k: 'camp', x: 118, z: -30, r: 8.5, ry: 2.2 }, { k: 'tower', x: 122, z: 38, r: 4.5, ry: 0.3 }]
       .filter(function (d) { return roadDistSlow(d.x, d.z) > d.r + 6; });
     SETS.forEach(function (d) { sites.push({ x: d.x, z: d.z, r: d.r, blend: 7, h: baseH(d.x, d.z) + 0.2 }); });
+    (function () { // the robot screen building: beside the first stretch of road, on stop 1's side just ahead of the spawn point, corner turned to the spawn point
+      var f = P[0], p = loop[(f.li - 21 + loop.length) % loop.length], sd = (f.nx * -p.tz + f.nz * p.tx) > 0 ? 1 : -1, nx = -p.tz * sd, nz = p.tx * sd, dx = -p.tx - nx, dz = -p.tz - nz, l = Math.hypot(dx, dz); dx /= l; dz /= l;
+      var ox = p.x + nx * 15, oz = p.z + nz * 15; D.cornerSpot = { x: ox, z: oz, dx: dx, dz: dz, cx: ox - dx * 12.7, cz: oz - dz * 12.7 };
+      sites.push({ x: D.cornerSpot.cx, z: D.cornerSpot.cz, r: 17, blend: 8, h: baseH(p.x, p.z) + 0.15 });
+    })();
     // short lanes from the cross road into each side spot
     D.spurs = []; P.forEach(function (pl) { if (pl.kind !== 'side') return; var pts = [], len = Math.hypot(pl.x - pl.jx, pl.z - pl.jz), n = Math.ceil(len / 2), tx = (pl.x - pl.jx) / len, tz = (pl.z - pl.jz) / len; for (var k = 0; k <= n; k++) pts.push({ x: pl.jx + tx * len * k / n, z: pl.jz + tz * len * k / n, tx: tx, tz: tz }); pts.len = len; D.spurs.push(pts); addRoadSamples(pts.slice(0, Math.max(2, n - Math.floor(pl.sr / 2)))); });
     D.roads = [loop, cross].concat(D.spurs);
@@ -357,7 +374,10 @@
     var FLOWER = [0xE8447A, 0xF7B81C, 0xE4572E, 0x8E5AD9, 0xF08FB0, 0x3F8FE0, 0xD9344A];
     function hsl(h, sv, l) { return _c.setHSL(h, sv, l).getHex(); }
     function nearSite(tx, tz, pad) { var n; for (n = 0; n < P.length; n++) if (Math.hypot(tx - P[n].sx, tz - P[n].sz) < P[n].sr + pad) return true; for (n = 0; n < SETS.length; n++) if (Math.hypot(tx - SETS[n].x, tz - SETS[n].z) < SETS[n].r + pad - 1) return true; return false; }
-    function put(kind, x, z, sc, tint, cr, sy) { L[kind].push([x, D.heightAt(x, z) - 0.05, z, sc, r1() * 6.28, tint, sy || 1]); if (cr) col2.push({ x: x, z: z, r: cr * sc + 0.15 }); count++; }
+    var TREE = { oak: 1, poplar: 1, acacia: 1, pine: 1, spruce: 1 }, kept = [], CAP = D.q.lite ? 110 : 230;
+    function put(kind, x, z, sc, tint, cr, sy) { // simple and clean: a few well spaced trees, nothing else scattered
+      count++; if (!TREE[kind] || kept.length >= CAP) return; for (var kq = 0; kq < kept.length; kq++) if (Math.abs(kept[kq][0] - x) < 15 && Math.abs(kept[kq][1] - z) < 15) return; var cs0 = D.cornerSpot; if (cs0 && Math.hypot(x - cs0.cx, z - cs0.cz) < 24) return; kept.push([x, z]); count--;
+      L[kind].push([x, D.heightAt(x, z) - 0.05, z, sc, r1() * 6.28, tint, sy || 1]); if (cr) col2.push({ x: x, z: z, r: cr * sc + 0.15 }); count++; }
     while (tries++ < 30000 && count < want) {
       var tx = (r1() * 2 - 1) * 250, tz = (r1() * 2 - 1) * 180, th = D.heightAt(tx, tz), rd = D.roadDistAt(tx, tz); if (th < 0.55 || rd < 8.5 || nearSite(tx, tz, 2.5)) continue;
       var kk = (tx + 170) / 340, clump = K.fbm(tx * 0.06 + 20, tz * 0.06, 3), scv = 0.75 + r1() * 0.85, q = r1(), v = r1();
@@ -418,7 +438,7 @@
     D.wind = { value: 0 };
     var vm = tintMat(std({ vertexColors: true, roughness: 0.9 }), true), vs = tintMat(std({ vertexColors: true, roughness: 0.92 }), false), v2 = tintMat(std({ vertexColors: true, roughness: 0.9, side: T.DoubleSide }), true);
     D.vegLists = L; D.vegMeshes = {}; Object.keys(L).forEach(function (kind) { if (L[kind].length) D.vegMeshes[kind] = instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, L[kind], D.q.lite ? false : !Scn.noShadow[kind]); });
-    D.veg = function (kind, list) { if (list.length && G[kind]) instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, list, D.q.lite ? false : !Scn.noShadow[kind]); };
+    D.veg = function (kind, list) { if (!TREE[kind]) return; if (list.length && G[kind]) instancedChunks(G[kind], Scn.two[kind] ? v2 : Scn.stone[kind] ? vs : vm, list, D.q.lite ? false : !Scn.noShadow[kind]); };
     D.vegMat = vm; D.vegCount = count; D.treeGeos = G; D.vegKinds = {}; Object.keys(L).forEach(function (kd) { D.vegKinds[kd] = L[kd].length; });
     // set pieces in the open country
     D.setList = [];
